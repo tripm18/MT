@@ -1,0 +1,44 @@
+# ===== CHẾ ĐỘ =====
+mode: paper            # paper = giả lập trên giá thật | testnet = đặt lệnh trên Binance Demo | live = TIỀN THẬT
+paper_equity: 1000     # vốn giả lập (USDT) cho paper và backtest
+symbols: [BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, DOGEUSDT, ADAUSDT, LINKUSDT, AVAXUSDT, LTCUSDT]
+data_dir: data
+model_dir: models
+state_dir: state
+
+# ===== TÍN HIỆU =====
+signal:
+  # Độ mạnh 0.998 = mạnh hơn 99.8% số dự đoán (đo trên tập kiểm định). Đặt 9 để cấm hẳn.
+  need_with_trend: 0.998
+  need_range: 0.998
+  need_against_trend: 0.998
+  need_volatile: 0.998
+  min_strength_30m: 0.50     # dự đoán 30p phải cùng hướng và ít nhất mạnh mức này
+  min_atr_cost: 1.5          # bỏ qua nếu ATR 15p < 1.5 lần phí khứ hồi (sóng quá nhỏ, phí ăn hết)
+
+# ===== THOÁT LỆNH (đơn vị ATR 15p) =====
+exit:
+  sl_atr: 3.0
+  tp_atr: [1.5, 3.0, 5.0]    # TP1, TP2, TP3
+  tp_frac: [0.4, 0.3, 0.3]   # tỉ lệ chốt ở mỗi mức
+  trail_atr: 2.5             # sau TP2: SL bám theo đỉnh/đáy, cách 2.5 ATR
+  max_hold_bars: 8           # 2 giờ chưa xong thì đóng (AI chỉ nhìn trước 60 phút)
+  exit_on_flip: true         # AI đảo chiều mạnh thì đóng sớm
+
+# ===== RỦI RO =====
+risk:
+  risk_per_trade: 0.005      # lỗ tối đa khoảng 0.5% vốn nếu dính SL ban đầu
+  leverage: 3                # đòn bẩy đặt trên sàn, ký quỹ cô lập
+  max_positions: 6
+  max_same_side: 4           # các coin chạy cùng nhau, giới hạn số lệnh cùng chiều
+  max_notional_per_pos: 0.75 # giá trị một vị thế tối đa / vốn
+  max_gross: 2.5             # tổng giá trị vị thế tối đa / vốn
+  daily_loss_limit: 0.03     # lỗ 3% trong ngày (UTC): ngừng mở lệnh mới tới hôm sau
+  max_drawdown_stop: 0.15    # lỗ 15% từ đỉnh vốn: ngừng mở lệnh mới tới khi bạn tự khởi động lại
+  cooldown_bars: 4           # nghỉ 1 giờ với coin vừa dính SL
+
+# ===== CHI PHÍ (dùng trong giả lập) =====
+cost:
+  taker: 0.0005
+  maker: 0.0002
+  slippage: 0.0002

@@ -1,0 +1,100 @@
+{
+ "Phát triển 06/2025-05/2026": {
+  "AI, đủ chi phí": {
+   "loi_nhuan_%": -1.94,
+   "sut_giam_max_%": -6.66,
+   "sharpe": -0.24,
+   "so_lenh": 348.0,
+   "ti_le_thang_%": 59.48,
+   "profit_factor": 0.95,
+   "lenh_moi_ngay": 0.95,
+   "long": 334.0,
+   "short": 14.0
+  },
+  "AI, chi phí = 0": {
+   "loi_nhuan_%": 13.75,
+   "sut_giam_max_%": -3.4,
+   "sharpe": 1.9,
+   "so_lenh": 361.0,
+   "ti_le_thang_%": 63.99,
+   "profit_factor": 1.4,
+   "lenh_moi_ngay": 0.99,
+   "long": 344.0,
+   "short": 17.0
+  },
+  "Chỉ báo, không AI": {
+   "loi_nhuan_%": -88.6,
+   "sut_giam_max_%": -88.73,
+   "sharpe": -7.29,
+   "so_lenh": 4327.0,
+   "ti_le_thang_%": 48.05,
+   "profit_factor": 0.66,
+   "lenh_moi_ngay": 11.82,
+   "long": 2080.0,
+   "short": 2247.0
+  },
+  "độ chính xác": {
+   "30p": {
+    "AUC": 0.5337,
+    "dung_huong_%": 52.47,
+    "dung_huong_top_%": 59.83,
+    "n_top": 809
+   },
+   "60p": {
+    "AUC": 0.5322,
+    "dung_huong_%": 52.38,
+    "dung_huong_top_%": 62.14,
+    "n_top": 692
+   }
+  }
+ },
+ "Kiểm tra cuối 06-11/2026": {
+  "AI, đủ chi phí": {
+   "loi_nhuan_%": -5.82,
+   "sut_giam_max_%": -8.88,
+   "sharpe": -1.18,
+   "so_lenh": 246.0,
+   "ti_le_thang_%": 56.91,
+   "profit_factor": 0.81,
+   "lenh_moi_ngay": 1.34,
+   "long": 202.0,
+   "short": 44.0
+  },
+  "AI, chi phí = 0": {
+   "loi_nhuan_%": 5.21,
+   "sut_giam_max_%": -5.67,
+   "sharpe": 1.11,
+   "so_lenh": 257.0,
+   "ti_le_thang_%": 62.26,
+   "profit_factor": 1.18,
+   "lenh_moi_ngay": 1.4,
+   "long": 211.0,
+   "short": 46.0
+  },
+  "Chỉ báo, không AI": {
+   "loi_nhuan_%": -70.25,
+   "sut_giam_max_%": -71.56,
+   "sharpe": -8.42,
+   "so_lenh": 2141.0,
+   "ti_le_thang_%": 47.22,
+   "profit_factor": 0.62,
+   "lenh_moi_ngay": 11.64,
+   "long": 915.0,
+   "short": 1226.0
+  },
+  "độ chính xác": {
+   "30p": {
+    "AUC": 0.5262,
+    "dung_huong_%": 51.89,
+    "dung_huong_top_%": 54.72,
+    "n_top": 625
+   },
+   "60p": {
+    "AUC": 0.5281,
+    "dung_huong_%": 52.23,
+    "dung_huong_top_%": 58.56,
+    "n_top": 859
+   }
+  }
+ }
+}
