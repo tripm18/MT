@@ -50,6 +50,8 @@ class Client:
                 body = r.json(); code, msg = body.get("code"), body.get("msg", "")
             except ValueError:
                 code, msg = r.status_code, r.text[:200]
+            if r.status_code == 451:
+                raise SystemExit("Binance không phục vụ địa điểm của máy này (mã 451). Bot dừng.")
             unknown = r.status_code == 503 and "Unknown error" in msg
             if r.status_code == 418:
                 raise BinanceError(418, "IP bị Binance khoá tạm thời, dừng gọi API")
