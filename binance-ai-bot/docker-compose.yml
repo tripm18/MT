@@ -1,0 +1,20 @@
+services:
+  bot:
+    build: .
+    image: binance-ai-bot
+    restart: unless-stopped      # tự chạy lại khi lỗi hoặc khi mở lại Docker
+    init: true
+    stop_grace_period: 60s       # đủ để xử lý xong nến đang chạy trước khi tắt
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    env_file:
+      - path: .env               # chỉ cần cho testnet/live, xem .env.example
+        required: false
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./state:/app/state       # vị thế, vốn giả lập, nhật ký: giữ lại khi tạo lại container
+      - ./models:/app/models
+      - ./data:/app/data
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}

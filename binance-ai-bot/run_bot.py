@@ -1,5 +1,5 @@
 """Chạy bot: python run_bot.py  (chế độ lấy từ config.yaml)."""
-import json, logging, os, sys, time
+import json, logging, os, signal, sys, time
 from pathlib import Path
 import pandas as pd
 from aibot.config import load_config
@@ -8,6 +8,28 @@ from aibot.exchange import DEMO_URL, LIVE_URL, BinanceError, Client, LiveBroker
 from aibot.features import BAR_MS, REGIME_NAME, build_features
 from aibot.model import Predictor
 from aibot.strategy import Position, make_signals
+
+
+class Stopper:
+    """docker stop gửi SIGTERM: đang chờ thì dừng ngay, đang xử lý nến thì làm xong rồi mới dừng."""
+
+    def __init__(self):
+        self.waiting = self.asked = False
+        signal.signal(signal.SIGTERM, self.on_signal)
+
+    def on_signal(self, *_):
+        self.asked = True
+        if self.waiting:
+            raise KeyboardInterrupt
+
+    def sleep(self, seconds):
+        self.waiting = True
+        try:
+            if self.asked:
+                raise KeyboardInterrupt
+            time.sleep(seconds)
+        finally:
+            self.waiting = False
 
 
 class Bot:
@@ -128,6 +150,7 @@ def main():
     if "--reset-halt" in sys.argv:
         bot.eng.halted, bot.eng.peak = False, 0.0
     log(f"Bot chạy chế độ {mode.upper()}")
+    stop = Stopper()
     while True:
         try:
             market.sync_time()
@@ -135,18 +158,18 @@ def main():
                 broker.c.sync_time()
             now = int(time.time() * 1000) + market.offset
             if not bot.tick(now):
-                time.sleep(2)
+                stop.sleep(2)
                 continue
         except (BinanceError, RuntimeError) as e:
             log(f"LỖI: {e}")
             if getattr(e, "code", None) == 418:
-                time.sleep(600)
-            time.sleep(15)
+                stop.sleep(600)
+            stop.sleep(15)
             continue
         if "--once" in sys.argv:
             return
         now = int(time.time() * 1000) + market.offset
-        time.sleep((BAR_MS - now % BAR_MS) / 1000 + 1.5)
+        stop.sleep((BAR_MS - now % BAR_MS) / 1000 + 1.5)
 
 
 if __name__ == "__main__":

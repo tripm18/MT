@@ -28,7 +28,32 @@ Nến 15p của 10 coin
 
 Tất cả thông số nằm trong `config.yaml`.
 
-## Chạy
+## Chạy bằng Docker (khuyên dùng)
+
+Trên Windows: cài [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), mở nó lên, rồi mở PowerShell trong thư mục này:
+
+```powershell
+docker compose up -d --build        # build và chạy nền, mặc định paper
+docker compose logs -f              # xem bot đang làm gì (Ctrl+C chỉ thoát xem, bot vẫn chạy)
+docker compose down                 # tắt bot; vốn giả lập và vị thế vẫn lưu trong state/
+docker compose restart              # sau khi sửa config.yaml
+```
+
+Bot chỉ chạy khi máy bật và không ngủ. Nếu tắt một lúc, chế độ paper sẽ chạy bù các nến đã lỡ cho vị thế đang mở.
+
+**Testnet:** chép `.env.example` thành `.env`, điền khoá Demo, đổi `mode: testnet` trong `config.yaml`, rồi chạy lại `docker compose up -d`.
+
+**Huấn luyện lại** (mỗi 1-2 tháng, đổi `--end` thành tháng trước):
+
+```powershell
+docker compose run --rm bot python scripts/download_data.py --start 2025-11 --end 2026-12
+docker compose run --rm bot python scripts/train.py
+docker compose restart
+```
+
+Mở khoá sau khi sụt giảm vốn: `docker compose down`, chạy `docker compose run --rm bot python run_bot.py --reset-halt --once`, rồi `docker compose up -d`.
+
+## Chạy bằng Python
 
 Cần Python 3.11+.
 
