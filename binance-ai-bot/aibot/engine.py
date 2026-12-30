@@ -145,6 +145,6 @@ class Engine:
             if pos:
                 self.positions[sym] = pos
                 self.log(f"MỞ {sym} {'LONG' if side > 0 else 'SHORT'} giá {pos.entry:.6g} SL {pos.sl:.6g} "
-                         f"TP {[round(x['price'], 6) for x in pos.tps]}")
+                         f"TP {', '.join(format(x['price'], '.6g') for x in pos.tps)}")
                 self.on_change()
         return eq
