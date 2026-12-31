@@ -1,9 +1,10 @@
-"""Chạy chính mã bot tiền giả trên dữ liệu cũ rồi so với backtest: python scripts/replay.py START END MODEL"""
+"""Chạy chính mã bot tiền giả trên dữ liệu cũ rồi so với backtest: python scripts/replay.py START END MODEL (tệp model.txt, hoặc thư mục mô hình từng nến)"""
 import sys, tempfile; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lightgbm as lgb, numpy as np, pandas as pd
 from mbot.config import CFG, DATA
 from mbot.data import load15, funding15, resample
-from mbot.live import Bot
+from mbot.candle import picks
+from mbot.live import Bot, CandleBot, load_models
 from mbot.portfolio import simulate
 class Past:
     def __init__(self):
@@ -14,9 +15,12 @@ class Past:
     def open_price(self, s, t): return self.k[s, 15].o[t]
     def funding(self, t): return {s: self.f[s][self.k[s, 15].index.get_loc(t)] for s in CFG["symbols"]}
 if __name__ == "__main__":
-    a, b, mf = sys.argv[1:4]; logs = []; tmp = tempfile.mkdtemp(); bot = Bot(Past(), lgb.Booster(model_file=mf), tmp, logs.append)
+    a, b, mf = sys.argv[1:4]; logs = []; tmp = tempfile.mkdtemp(); cd = Path(mf).is_dir(); bot = CandleBot(Past(), load_models(mf), tmp, logs.append) if cd else Bot(Past(), lgb.Booster(model_file=mf), tmp, logs.append)
     for t in pd.date_range(a, b, freq="15min", inclusive="left"): bot.tick(t + pd.Timedelta("3s"))
-    d = pd.read_parquet(DATA / "scored_final.parquet"); g = CFG["signal"]; d = d[d.tf.isin(g["timeframes"]) & (d.p > g["min_expected_r"])]
+    g = CFG["candle" if cd else "signal"]; d = pd.read_parquet(DATA / ("cscored_final.parquet" if cd else "scored_final.parquet"))
+    if cd: d = picks(d, g["timeframes"], g["sides"], g["min_expected_r"])
+    else: d = d[d.tf.isin(g["timeframes"]) & (d.p > g["min_expected_r"])]
+    if cd: print(*logs[:3], sep="\n")
     eq, T = simulate(d, a, b); L = pd.read_csv(Path(tmp) / "trades.csv", parse_dates=["vào", "ra"])
     x = T.merge(L, left_on=["t", "sym"], right_on=["vào", "coin"], how="outer", indicator=True)
     print("backtest:", len(T), "lệnh | bot:", len(L), "| trùng:", (x._merge == "both").sum()); m = x[x._merge == "both"]

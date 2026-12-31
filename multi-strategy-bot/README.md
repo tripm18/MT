@@ -1,4 +1,52 @@
-# Bot nhiều chiến lược theo nến, có AI lọc lệnh
+# Bot AI dự đoán từng nến
+
+Mỗi khi một nến 4h hoặc 8h đóng, bot mô tả nến đó bằng một bộ khoảng 50 tiêu chí, xem các nến giống nó trong lịch sử đã thắng hay thua, rồi AI dự đoán lãi kỳ vọng của Long và Short. Hướng tốt hơn phải trên 0.10R sau phí (R = số tiền rủi ro của lệnh), nếu không thì đứng ngoài. Bot **chỉ giao dịch tiền giả**: mã không có hàm đặt lệnh thật.
+
+![Kết quả](results/tung_nen.png)
+
+## Bộ tiêu chí của một nến
+
+- **Hình nến:** thân, râu trên, râu dưới, thân nến Heikin-Ashi và nến làm mịn, số nến liên tiếp cùng màu
+- **Xu hướng và động lượng:** khoảng cách tới EMA 20/50/200, độ dốc, RSI, ADX, lãi 1 đến 60 nến, vị trí trong biên độ 50 nến
+- **Biến động và khối lượng:** ATR, khối lượng so với trung bình, tỉ lệ mua chủ động
+- **Bối cảnh lớn:** xu hướng 1/7/30/50 ngày của coin và của BTC, bao nhiêu coin đang tăng
+- **12 chiến lược:** chiến lược nào vừa báo long hoặc short, và mức đồng thuận
+- **Lịch sử:** lãi trung bình của long và short ở các nến cùng mẫu trước đó, và số nến đó
+
+Học từ 2.07 triệu nến (10 coin, 7 khung, 2020-2026). Kết quả của một nến là lãi/lỗ thật nếu vào lệnh ngay sau nến đó với SL/TP của bot, trừ phí, trượt giá và funding.
+
+## Kết quả sau phí
+
+| | 2022-2025 (dùng để chọn cấu hình) | 2026 |
+|---|---|---|
+| **AI từng nến, 4h + 8h (bot đang dùng)** | +81.7% | **+22.6%** |
+| Sụt giảm lớn nhất | -14.6% | -14.5% |
+| Số lệnh | 1439 (1/ngày) | 299 (0.8/ngày) |
+| Tỉ lệ thắng / profit factor | 54% / 1.22 | 58% / 1.42 |
+| Trượt giá 0.07% thay vì 0.02% | +63.5% | +22.9% |
+| Thêm khung 2h | +83.2% | +12.3% |
+| Bản trước (AI chấm tín hiệu của 12 chiến lược) | +66.8% | +11.3% |
+
+- **2026 không còn là bài kiểm tra sạch:** nó đã được xem khi chấm bản trước, trước khi thiết kế bản này. Cấu hình bản này vẫn được chốt trên 2022-2025 rồi mới chấm 2026, sau khi so 65 cấu hình.
+- Bốc lại ngẫu nhiên lãi theo tuần của 2026: khoảng 90% từ -4% đến +55%, 8% khả năng lỗ.
+- Long và short thay nhau có lãi theo năm. Chỉ long: gần hoà vốn trong 2022-2025.
+- **Chỉ dùng thống kê nến giống trong lịch sử, không có AI, thì lỗ** (-2.8% trong 2022-2025).
+- AI đoán đúng màu nến kế tiếp khoảng 53%. Con số này chỉ để tham khảo, không dùng để vào lệnh.
+- `replay.py` chạy chính mã bot trên 5 đoạn dữ liệu 2026: các lệnh khớp với backtest.
+
+## Chạy lại bản từng nến
+
+```bash
+python scripts/candle_build.py && python scripts/candle_walk.py && python scripts/candle_tune.py
+python scripts/candle_walk.py --final && python scripts/candle_final.py && python scripts/candle_chart.py
+python scripts/candle_train.py           # mô hình cho bot, nên làm lại mỗi quý
+```
+
+Mọi dự đoán của bot nằm trong `state/predictions.csv`. Đổi `engine: strategies` trong `config.yaml` để quay lại bản trước.
+
+---
+
+# Bản trước: AI lọc tín hiệu của 12 chiến lược
 
 12 chiến lược chạy song song trên 10 coin Binance Futures. AI chấm điểm từng tín hiệu và chỉ giữ tín hiệu có lãi kỳ vọng sau phí. Bot hiện **chỉ giao dịch tiền giả**: mã không có hàm đặt lệnh thật.
 
@@ -17,13 +65,13 @@
 
 | | 2022-2025 (dùng để chọn cấu hình) | 2026 (kiểm tra) |
 |---|---|---|
-| **Có AI, 4h + 8h (bot đang dùng)** | +66.8% | **+11.3%** |
+| **Có AI, 4h + 8h (bản trước)** | +66.8% | **+11.3%** |
 | Sụt giảm lớn nhất | -11.6% | -9.5% |
 | Số lệnh | 729 (0.5/ngày) | 147 (0.4/ngày) |
 | Tỉ lệ thắng / profit factor | 58% / 1.41 | 58% / 1.44 |
 | Cùng tín hiệu, không AI | +17.8% | -9.0% |
 | Bản nhiều lệnh (1h đến 8h, ngưỡng 0.05R) | +116.8%, sụt 19.1% | +22.9%, sụt 14.5%, 1.8 lệnh/ngày |
-| Bot đang dùng, trượt giá 0.07% thay vì 0.02% | +60.3% | +8.2% |
+| Bản trước, trượt giá 0.07% thay vì 0.02% | +60.3% | +8.2% |
 | Bản nhiều lệnh, trượt giá 0.07% | +57.1% | +8.4% |
 
 AI được huấn luyện lại mỗi quý và chỉ học lệnh đã đóng trước quý đó. Cấu hình và mã được commit trước khi chấm 2026.

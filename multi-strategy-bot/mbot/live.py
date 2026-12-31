@@ -2,6 +2,8 @@
 import csv, json, logging, time
 from pathlib import Path
 import numpy as np, pandas as pd, requests
+import lightgbm as lgb
+from .candle import COLS, History, criteria, picks
 from .config import CFG, ROOT
 from .engine import PROFILES as P, accepts, open_pos, step, SIDE, ENTRY, SL, REM
 from .features import frame_features, context, votes, finish
@@ -46,6 +48,7 @@ class Binance:
         return {r["symbol"]: float(r["fundingRate"]) for r in x}
 
 class Bot:
+    g = CFG["signal"]
     def __init__(self, market, model, state=ROOT / "state", log=logging.info):
         self.m, self.model, self.log = market, model, log; self.dir = Path(state); self.dir.mkdir(parents=True, exist_ok=True)
         self.file = self.dir / "paper.json"; e = float(CFG["paper_equity"])
@@ -55,7 +58,7 @@ class Bot:
 
     def signals(self, now):
         """Mọi tín hiệu của các khung vừa đóng nến lúc `now`, kèm dự đoán AI, mạnh nhất trước."""
-        g, c = CFG["signal"], CFG["cost"]
+        g, c = self.g, CFG["cost"]
         tfs = [t for t in g["timeframes"] if int(now.timestamp()) % (t * 60) == 0]
         if not tfs: return pd.DataFrame()
         h4 = {s: self.m.bars(s, 240, HIST, now) for s in CFG["symbols"]}; ctx = context(h4); rows = []
@@ -98,7 +101,7 @@ class Bot:
 
     def enter(self, d, now):
         S, r, c = self.s, CFG["risk"], CFG["cost"]
-        for x in d[d.p > CFG["signal"]["min_expected_r"]].itertuples():
+        for x in d[d.p > self.g["min_expected_r"]].itertuples():
             ps = S["pos"]; sd = float(x.side)
             if S["halted"] or x.sym in ps or S["eq"] <= S["day_eq"] * (1 - r["daily_loss_limit"]) or len(ps) >= r["max_positions"]: continue
             if sum(q["side"] == x.side for q in ps.values()) >= r["max_same_side"]: continue
@@ -129,3 +132,28 @@ class Bot:
             self.enter(d, t)
         self.save()
         if t.minute == 0: self.log(f"Vốn {S['eq']:.2f} USDT, đang mở {len(S['pos'])}: {', '.join(S['pos']) or 'không có'}")
+
+class CandleBot(Bot):
+    """Mỗi nến khung vào lệnh vừa đóng: tính bộ tiêu chí, tra lịch sử nến giống nó, AI dự đoán cho Long và Short."""
+    g = CFG["candle"]
+    def signals(self, now):
+        g = self.g; tfs = [t for t in g["timeframes"] if int(now.timestamp()) % (t * 60) == 0]
+        if not tfs: return pd.DataFrame()
+        h4 = {s: self.m.bars(s, 240, HIST, now) for s in CFG["symbols"]}; ctx = context(h4); rows = []
+        for s in CFG["symbols"]:
+            for tf in tfs:
+                k = h4[s] if tf == 240 else self.m.bars(s, tf, HIST, now)
+                if k.index[-1] + pd.Timedelta(minutes=tf) != now: raise RuntimeError(f"{s}: nến {tf}p chưa sẵn sàng")
+                a = float(atr(k).iloc[-1])
+                if a / k.c.iloc[-1] > MIN_ATR: rows.append(criteria(k).iloc[-1].to_dict() | ctx[s].iloc[-1].to_dict() | dict(sym=s, tf=tf, atr=a, t=now, ltf=np.log2(tf)))
+        if not rows: return pd.DataFrame()
+        d = pd.DataFrame(rows); M = self.model; d = d.join(M["hist"](d)); X = d[COLS].astype("float32")
+        d["pL"], d["pS"], d["pUp"] = M["RL"].predict(X), M["RS"].predict(X), M["up"].predict(X); f = self.dir / "predictions.csv"
+        z = d[["t", "sym", "tf", "h_n", "h_long", "h_short", "pL", "pS", "pUp"]].copy(); z[z.columns[3:]] = z[z.columns[3:]].round(4); z["quyết định"] = np.where(d[["pL", "pS"]].max(axis=1) <= g["min_expected_r"], "đứng ngoài", np.where(d.pL >= d.pS, "LONG", "SHORT"))
+        z.to_csv(f, mode="a", header=not f.exists(), index=False)
+        for x in z.itertuples(index=False): self.log(f"{x.sym:8s} {NAME[x.tf]} | {x.h_n:.0f} nến giống: long {x.h_long:+.2f}R short {x.h_short:+.2f}R | AI: long {x.pL:+.2f}R short {x.pS:+.2f}R, nến sau xanh {x.pUp:.0%} | {x[-1]}")
+        o = picks(d, tfs, g["sides"], g["min_expected_r"]).sort_values("p", ascending=False, kind="stable")
+        return o.assign(open=o.sym.map({s: self.m.open_price(s, now) for s in o.sym.unique()}))
+
+def load_models(folder):
+    f = Path(folder); return {n: lgb.Booster(model_file=str(f / f"candle_{n}.txt")) for n in ("RL", "RS", "up")} | {"hist": History.load(f / "candle_hist.parquet")}
