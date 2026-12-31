@@ -1,0 +1,15 @@
+services:
+  bot:
+    build: .
+    image: multi-strategy-bot
+    restart: unless-stopped
+    init: true
+    mem_limit: 2g
+    cpus: 2
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./state:/app/state
+      - ./models:/app/models
+      - ./data:/app/data
+    environment: {TZ: Asia/Ho_Chi_Minh}
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
