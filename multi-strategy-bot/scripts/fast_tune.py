@@ -2,7 +2,8 @@
 import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np, pandas as pd
 from mbot.config import DATA
-from mbot.fast import pick, run, EXITS
+from mbot.fast import pick, run
+EXITS = (0, 60, 240)
 from mbot.portfolio import stats
 st = sys.argv[1] if len(sys.argv) > 1 else "all"; pd.set_option("display.width", 220); rows = []; q = []
 for tf in (15, 30):

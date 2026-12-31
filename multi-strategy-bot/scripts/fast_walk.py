@@ -11,7 +11,7 @@ def job(a):
 if __name__ == "__main__":
     tf, ys = int(sys.argv[1]), [int(x) for x in sys.argv[2].split(",")]; st = sys.argv[3] if len(sys.argv) > 3 else "all"; cols = ALL if st == "all" else PRICE
     T = sys.argv[4].split(",") if len(sys.argv) > 4 else [f"R{s}{m}{x}" for x in EXITS for s in "LS" for m in "TM"]
-    meta = ["t", "tx", "sym", "px", "atr0", "atr60", "atr240", "fL", "fS", "d50_240", "d50_1440", "c_d50d"]
+    meta = ["t", "tx", "sym", "px", "atr0", "atr60", "atr120", "atr240", "fL", "fS", "d50_240", "d50_1440", "c_d50d"]
     d = pd.concat([pd.read_parquet(DATA / f"fast_{tf}_{s}.parquet", columns=list(dict.fromkeys(cols + meta + T))) for s in CFG["symbols"]], ignore_index=True)
     X = d[cols].to_numpy(np.float32); d = d[list(dict.fromkeys(meta + T))]; tx = d.tx.to_numpy(); yr = d.t.dt.year.to_numpy(); P = {y: {} for y in ys}; I = []
     with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:

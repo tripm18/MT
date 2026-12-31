@@ -11,7 +11,7 @@ from .indicators import atr
 from .portfolio import size
 from .signals import frame_signals, MIN_ATR
 from .strategies import REVERT
-M15 = pd.Timedelta("15min"); NAME = {60: "1h", 120: "2h", 240: "4h", 480: "8h", 15: "15m", 1440: "1d"}
+M15 = pd.Timedelta("15min"); NAME = {30: "30m", 60: "1h", 120: "2h", 240: "4h", 480: "8h", 15: "15m", 1440: "1d"}
 HIST, HIST15 = 1499, 4400           # nến khung vào lệnh; nến 15p để dò lệnh ảo còn mở (khoảng 45 ngày)
 
 class Binance:

@@ -14,8 +14,12 @@ signal:                        # chốt trên 2022-2025, trước khi mở dữ 
   timeframes: [240, 480]       # khung vào lệnh
   sides: [1, -1]               # 1 = long, -1 = short
   min_expected_r: 0.15         # AI phải dự đoán lãi kỳ vọng ít nhất 0.15R sau phí
-engine: candle                 # candle = AI dự đoán từng nến | strategies = AI chấm tín hiệu của 12 chiến lược
+engine: fast                   # fast = vào 30p cùng hướng 4h | candle = AI từng nến 4h/8h | strategies = 12 chiến lược
 candle:                        # chốt trên 2022-2025
   timeframes: [240, 480]
   sides: [1, -1]
   min_expected_r: 0.10         # chỉ vào khi hướng tốt hơn có lãi kỳ vọng trên 0.10R sau phí
+fast:                          # vào lệnh khung 30p, chỉ cùng hướng xu hướng 4h, lệnh chờ ở giá đóng nến
+  accounts:                    # mỗi tài khoản giả chạy riêng, vốn paper_equity
+    giu_vua: {hold_atr: 60, min_expected_r: 0.15}     # SL/TP theo ATR 1h, thường giữ khoảng 14 giờ
+    giu_dai: {hold_atr: 240, min_expected_r: 0.10}    # SL/TP theo ATR 4h, thường giữ khoảng 2-3 ngày

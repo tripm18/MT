@@ -1,5 +1,7 @@
 # Bot AI dự đoán từng nến
 
+Bot đang đặt ở chế độ [vào lệnh 30p](#bot-đang-dùng-vào-30p-hai-mức-giữ-lệnh). Phần ngay dưới đây mô tả bản 4h/8h.
+
 Mỗi khi một nến 4h hoặc 8h đóng, bot mô tả nến đó bằng một bộ khoảng 50 tiêu chí, xem các nến giống nó trong lịch sử đã thắng hay thua, rồi AI dự đoán lãi kỳ vọng của Long và Short. Hướng tốt hơn phải trên 0.10R sau phí (R = số tiền rủi ro của lệnh), nếu không thì đứng ngoài. Bot **chỉ giao dịch tiền giả**: mã không có hàm đặt lệnh thật.
 
 ![Kết quả](results/tung_nen.png)
@@ -19,7 +21,7 @@ Học từ 2.07 triệu nến (10 coin, 7 khung, 2020-2026). Kết quả của m
 
 | | 2022-2025 (dùng để chọn cấu hình) | 2026 |
 |---|---|---|
-| **AI từng nến, 4h + 8h (bot đang dùng)** | +81.7% | **+22.6%** |
+| **AI từng nến, 4h + 8h (`engine: candle`)** | +81.7% | **+22.6%** |
 | Sụt giảm lớn nhất | -14.6% | -14.5% |
 | Số lệnh | 1439 (1/ngày) | 299 (0.8/ngày) |
 | Tỉ lệ thắng / profit factor | 54% / 1.22 | 58% / 1.42 |
@@ -42,22 +44,43 @@ Dự đoán trên mọi nến 15p và 30p (3.5 triệu nến), thêm xu hướng
 
 | Vào lệnh | SL/TP theo ATR | Giữ lệnh trung vị | 2022-2024 | 2025-2026 | Sụt lớn nhất 2025-2026 | Khả năng lỗ 2 năm |
 |---|---|---|---|---|---|---|
-| **30p** | 4h | 60 giờ | +48.9% | **+28.4%** | -13.1% | 12% |
-| 15p | 4h | 58 giờ | +46.8% | +14.0% | -13.0% | 28% |
-| 15p | 1h | 15 giờ | +79.1% | +6.8% | -19.9% | 38% |
-| 30p | 1h | 14 giờ | +101.5% | +2.1% | -19.4% | 46% |
+| **30p** | 4h | 60 giờ | +44.9% | **+27.8%** | -13.0% | 12% |
+| 15p | 4h | 58 giờ | +47.9% | +16.0% | -12.4% | 25% |
+| 15p | 1h | 15 giờ | +79.1% | +4.4% | -20.9% | 42% |
+| 30p | 1h | 14 giờ | +90.5% | +0.1% | -19.9% | 50% |
 
 - SL/TP theo ATR của chính khung 15p/30p không ổn định trên 2022-2024 nên không được chọn.
 - Lọc theo xu hướng 4h tốt hơn không lọc. Lọc theo xu hướng 1 ngày thì kém hơn.
 - Dữ liệu dòng tiền: giúp ở 15p, không giúp ở 30p (trên 2022-2024).
 - Lãi 2025-2026 gần như chỉ đến từ short. Năm 2025 gần hoà vốn, lãi nằm ở 2026.
 - Bản 4h/8h lãi 51% trong cùng 2025-2026, nhưng cấu hình của nó được chọn có dùng 2025.
-- Dữ liệu 2025-2026 đã được xem ở các bản trước. Chưa có bot chạy cho phần này.
+- Dữ liệu 2025-2026 đã được xem ở các bản trước.
+- Bản đầu của bảng này có lỗi: khoảng 2% lệnh chờ không khớp vẫn bị tính là khớp. Số ở đây đã sửa.
 
 ```bash
 python scripts/download_flow.py 2026-12-30 && python scripts/fast_build.py
 python scripts/fast_walk.py 15 2022,2023,2024 && python scripts/fast_walk.py 30 2022,2023,2024 && python scripts/fast_tune.py
 python scripts/fast_walk.py 15 2025,2026 && python scripts/fast_walk.py 30 2025,2026 && python scripts/fast_check.py all 2025 2026
+```
+
+## Bot đang dùng: vào 30p, hai mức giữ lệnh
+
+`engine: fast` chạy hai tài khoản giả song song, mỗi tài khoản 1000 USDT. Chỉ dùng giá và khối lượng, không dùng dữ liệu dòng tiền.
+
+| Tài khoản | Giữ lệnh trung vị | 2022-2024 | 2025 | 2026 | 2025-2026 | Sụt lớn nhất 2025-2026 |
+|---|---|---|---|---|---|---|
+| `giu_vua` (ATR 1h) | 14 giờ | +69.2% | -21.7% | +16.1% | **-9.1%** | -30.9% |
+| Không dùng (ATR 2h, ngưỡng 0.15R) | 28 giờ | +54.7% | -26.1% | +21.6% | -10.1% | -32.4% |
+| `giu_dai` (ATR 4h) | 60 giờ | +65.8% | +4.1% | +33.1% | **+38.5%** | -14.1% |
+
+Mã bot chạy lại trên cả năm 2026 với dự đoán đã lưu khớp 661/661 lệnh. Phần tính dự đoán được đối chiếu riêng ở 4 thời điểm, sai lệch dưới 0.0000001R.
+Lệnh chờ giả lập được đặt ngay khi nến đóng; bot thật chậm hơn vài giây nên có thể khớp ít hơn.
+Nhật ký: `state/trades_fast.csv`, `state/predictions_fast.csv`.
+
+```bash
+python scripts/fast_walk.py 30 2022,2023,2024,2025,2026 price RLM60,RSM60,RLM120,RSM120,RLM240,RSM240 && python scripts/hold_check.py
+python scripts/fast_train.py                                        # mô hình cho bot
+python scripts/fast_replay.py 2026-01-01 2026-07-01 scored          # đối chiếu bot với backtest
 ```
 
 ## Chạy lại bản từng nến
