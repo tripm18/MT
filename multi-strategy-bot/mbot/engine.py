@@ -62,3 +62,19 @@ def run_trades(idx, side, atr, prof, tfbars, O, H, L, C, F, P, taker, maker, sli
         risk = P[prof, 0] * atr[j] / O[i]
         out[m, 0] = j; out[m, 1] = end; out[m, 2] = r; out[m, 3] = r / risk; out[m, 4] = rg / risk; m += 1; busy = end
     return out[:m]
+
+@njit(cache=True)
+def accepts(idx, side, atr, prof, tfbars, O, H, L, C, F, P, taker, maker, slip):
+    """Bot chạy thật: tín hiệu cuối (vào ở nến sắp mở, idx = len(O)) có được nhận không, theo đúng luật
+    của run_trades: bỏ qua nếu lệnh ảo trước đó của cùng chiến lược còn mở."""
+    busy = -1; n = len(O)
+    for j in range(len(idx)):
+        i = idx[j]
+        if i <= busy: continue
+        if i >= n: return True
+        p = open_pos(side, O[i], atr[j], prof, tfbars, P, slip); k = i
+        while k < n and p[REM] > 0:
+            step(p, O[k], H[k], L[k], C[k], F[k], P, taker, maker, slip); k += 1
+        if p[REM] > 0: return False
+        busy = k - 1
+    return False

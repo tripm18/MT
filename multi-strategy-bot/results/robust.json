@@ -1,0 +1,43 @@
+{
+ "chính": {
+  "drop20": [
+   7.7,
+   10.9,
+   13.6
+  ],
+  "drop20_loss_pct": 0.0,
+  "boot": [
+   -3.4,
+   11.1,
+   29.0
+  ],
+  "boot_loss_pct": 11.1
+ },
+ "nhiều lệnh": {
+  "drop20": [
+   5.7,
+   13.6,
+   23.7
+  ],
+  "drop20_loss_pct": 0.0,
+  "boot": [
+   -8.0,
+   22.6,
+   64.5
+  ],
+  "boot_loss_pct": 12.1
+ },
+ "giữ 10 coin 2026": -50.7,
+ "từng coin": {
+  "BTCUSDT": -43.0,
+  "ETHUSDT": -46.0,
+  "BNBUSDT": -46.0,
+  "SOLUSDT": -52.0,
+  "XRPUSDT": -59.0,
+  "DOGEUSDT": -60.0,
+  "ADAUSDT": -62.0,
+  "LINKUSDT": -37.0,
+  "AVAXUSDT": -54.0,
+  "LTCUSDT": -48.0
+ }
+}

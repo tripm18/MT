@@ -1,0 +1,9 @@
+lightgbm>=4.6
+numba>=0.63
+numpy>=2.0
+pandas>=2.3
+pyarrow
+pyyaml
+requests
+matplotlib
+pytest
