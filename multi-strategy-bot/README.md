@@ -34,6 +34,32 @@ Học từ 2.07 triệu nến (10 coin, 7 khung, 2020-2026). Kết quả của m
 - AI đoán đúng màu nến kế tiếp khoảng 53%. Con số này chỉ để tham khảo, không dùng để vào lệnh.
 - `replay.py` chạy chính mã bot trên 5 đoạn dữ liệu 2026: các lệnh khớp với backtest.
 
+## Nghiên cứu vào lệnh 15p và 30p
+
+Dự đoán trên mọi nến 15p và 30p (3.5 triệu nến), thêm xu hướng 1h/4h/1 ngày, open interest, tỉ lệ long/short và premium index. So 108 cách vào/thoát trên 2022-2024, chốt 4 cách, rồi chấm 2025-2026. Bốn cách này đều chỉ đánh cùng hướng xu hướng 4h (giá so với EMA 50) và vào bằng lệnh chờ ở giá đóng nến.
+
+![Khung nhỏ](results/khung_nho.png)
+
+| Vào lệnh | SL/TP theo ATR | Giữ lệnh trung vị | 2022-2024 | 2025-2026 | Sụt lớn nhất 2025-2026 | Khả năng lỗ 2 năm |
+|---|---|---|---|---|---|---|
+| **30p** | 4h | 60 giờ | +48.9% | **+28.4%** | -13.1% | 12% |
+| 15p | 4h | 58 giờ | +46.8% | +14.0% | -13.0% | 28% |
+| 15p | 1h | 15 giờ | +79.1% | +6.8% | -19.9% | 38% |
+| 30p | 1h | 14 giờ | +101.5% | +2.1% | -19.4% | 46% |
+
+- SL/TP theo ATR của chính khung 15p/30p không ổn định trên 2022-2024 nên không được chọn.
+- Lọc theo xu hướng 4h tốt hơn không lọc. Lọc theo xu hướng 1 ngày thì kém hơn.
+- Dữ liệu dòng tiền: giúp ở 15p, không giúp ở 30p (trên 2022-2024).
+- Lãi 2025-2026 gần như chỉ đến từ short. Năm 2025 gần hoà vốn, lãi nằm ở 2026.
+- Bản 4h/8h lãi 51% trong cùng 2025-2026, nhưng cấu hình của nó được chọn có dùng 2025.
+- Dữ liệu 2025-2026 đã được xem ở các bản trước. Chưa có bot chạy cho phần này.
+
+```bash
+python scripts/download_flow.py 2026-12-30 && python scripts/fast_build.py
+python scripts/fast_walk.py 15 2022,2023,2024 && python scripts/fast_walk.py 30 2022,2023,2024 && python scripts/fast_tune.py
+python scripts/fast_walk.py 15 2025,2026 && python scripts/fast_walk.py 30 2025,2026 && python scripts/fast_check.py all 2025 2026
+```
+
 ## Chạy lại bản từng nến
 
 ```bash
