@@ -14,3 +14,8 @@ signal:                        # chốt trên 2022-2025, trước khi mở dữ 
   timeframes: [240, 480]       # khung vào lệnh
   sides: [1, -1]               # 1 = long, -1 = short
   min_expected_r: 0.15         # AI phải dự đoán lãi kỳ vọng ít nhất 0.15R sau phí
+engine: candle                 # candle = AI dự đoán từng nến | strategies = AI chấm tín hiệu của 12 chiến lược
+candle:                        # chốt trên 2022-2025
+  timeframes: [240, 480]
+  sides: [1, -1]
+  min_expected_r: 0.10         # chỉ vào khi hướng tốt hơn có lãi kỳ vọng trên 0.10R sau phí
