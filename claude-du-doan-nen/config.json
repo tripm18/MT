@@ -1,0 +1,10 @@
+{
+  "binance": "https://fapi.binance.com",
+  "coin": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"],
+  "khung": ["30m", "4h"],
+  "model": "sonnet",
+  "claude": "",
+  "cho_toi_da_giay": 240,
+  "phi_khu_hoi_phan_tram": 0.14,
+  "lech_tu_tin": 0.05
+}
